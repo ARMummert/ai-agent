@@ -65,3 +65,14 @@ class TestModel:
         llm = create_model(temperature=temperature)
 
         assert llm.temperature == temperature
+
+    def test_create_model_uses_default_timeout(
+        self,
+        expected_default_timeout: float,
+    ):
+
+        llm = create_model()
+
+        assert llm.client_kwargs is not None
+
+        assert llm.client_kwargs["timeout"] == expected_default_timeout

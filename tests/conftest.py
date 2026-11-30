@@ -26,6 +26,21 @@ CUSTOM_TEMPERATURES = [
     1.0,
 ]
 
+MODEL_NORMALIZATION_CASES = [
+    ("phi4-mini", "phi4-mini:latest"),
+    ("phi4-mini:latest", "phi4-mini:latest"),
+    ("llama3.2", "llama3.2:latest"),
+    ("qwen3:4b", "qwen3:4b"),
+    ("llama3.1:8b", "llama3.1:8b"),
+]
+
+
+@pytest.fixture(params=MODEL_NORMALIZATION_CASES)
+def model_normalization_case(
+    request: pytest.FixtureRequest,
+) -> tuple[str, str]:
+    return request.param
+
 
 @pytest.fixture
 def expected_default_model() -> str:
@@ -66,3 +81,8 @@ def ollama_client() -> Iterator[httpx.Client]:
     # Reusable httpx client
     with httpx.Client(base_url=llm.base_url, timeout=5.0, trust_env=False) as client:
         yield client
+
+
+@pytest.fixture
+def expected_default_timeout() -> float:
+    return 120.0
