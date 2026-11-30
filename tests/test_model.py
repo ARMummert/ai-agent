@@ -1,6 +1,11 @@
+from unittest.mock import Mock
+
+import pytest
+from langchain_core.messages import AIMessage, HumanMessage
 from langchain_ollama import ChatOllama
 
-from model import create_model
+from exceptions import ModelCommunicationError
+from model import create_model, invoke_model
 
 
 class TestModel:
@@ -76,3 +81,44 @@ class TestModel:
         assert llm.client_kwargs is not None
 
         assert llm.client_kwargs["timeout"] == expected_default_timeout
+
+    def test_invoke_model_returns_response(
+        self,
+        mock_llm: Mock,
+        human_messages: list[HumanMessage],
+    ):
+        expected_response = AIMessage(
+            content="A Pressure Sensor is a device that measures the pressure of an object."
+        )
+
+        mock_llm.invoke.return_value = expected_response
+
+        response = invoke_model(llm=mock_llm, messages=human_messages)
+
+        assert response == expected_response
+
+        mock_llm.invoke.assert_called_once_with(human_messages)
+
+    def test_invoke_model_handles_communication_failures(
+        self,
+        mock_llm: Mock,
+        human_messages: list[HumanMessage],
+        model_communication_error: Exception,
+    ):
+
+        mock_llm.invoke.side_effect = model_communication_error
+
+        with pytest.raises(ModelCommunicationError) as exc_info:
+            invoke_model(llm=mock_llm, messages=human_messages)
+
+        assert exc_info.value.__cause__ == model_communication_error
+
+        mock_llm.invoke.assert_called_once_with(human_messages)
+
+    def test_invoke_model_does_not_suppress_unexpected_errors(
+        self, mock_llm: Mock, human_messages: list[HumanMessage]
+    ):
+        mock_llm.invoke.side_effect = ValueError("Unexpected error")
+
+        with pytest.raises(ValueError, match="Unexpected error"):
+            invoke_model(llm=mock_llm, messages=human_messages)

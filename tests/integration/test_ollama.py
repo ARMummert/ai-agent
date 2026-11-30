@@ -2,7 +2,8 @@ import httpx
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
-from model import create_model
+from exceptions import ModelCommunicationError
+from model import create_model, invoke_model
 from tests.helpers import normalize_model_name
 
 
@@ -47,8 +48,20 @@ class TestOllama:
 
         messages = [HumanMessage(content="Explain what an industrial control system is.")]
 
-        response = llm.invoke(messages)
+        response = invoke_model(llm=llm, messages=messages)
 
         assert isinstance(response, AIMessage)
         assert isinstance(response.content, str)
         assert response.content.strip()
+
+    def test_model_handles_connection_failure(
+        self,
+        unavailable_ollama_url: str,
+        human_messages: list[HumanMessage],
+    ):
+        llm = create_model(base_url=unavailable_ollama_url)
+
+        with pytest.raises(ModelCommunicationError) as e:
+            invoke_model(llm=llm, messages=human_messages)
+
+        assert e.value.__cause__ is not None

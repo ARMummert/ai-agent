@@ -1,7 +1,11 @@
+import socket
 from collections.abc import Iterator
+from unittest.mock import Mock
 
 import httpx
 import pytest
+from langchain_core.messages import HumanMessage
+from langchain_ollama import ChatOllama
 
 from model import create_model
 
@@ -32,6 +36,15 @@ MODEL_NORMALIZATION_CASES = [
     ("llama3.2", "llama3.2:latest"),
     ("qwen3:4b", "qwen3:4b"),
     ("llama3.1:8b", "llama3.1:8b"),
+]
+
+MODEL_COMMUNICATION_ERRORS = [
+    ConnectionError,
+    httpx.ConnectError,
+    httpx.ConnectTimeout,
+    httpx.ReadTimeout,
+    httpx.ReadError,
+    httpx.RemoteProtocolError,
 ]
 
 
@@ -86,3 +99,28 @@ def ollama_client() -> Iterator[httpx.Client]:
 @pytest.fixture
 def expected_default_timeout() -> float:
     return 120.0
+
+
+@pytest.fixture
+def mock_llm() -> Mock:
+    return Mock(spec=ChatOllama)
+
+
+@pytest.fixture
+def human_messages() -> list[HumanMessage]:
+    return [HumanMessage(content="Explain what a pressure sensor is and how it works.")]
+
+
+@pytest.fixture(params=MODEL_COMMUNICATION_ERRORS)
+def model_communication_error(request: pytest.FixtureRequest) -> Exception:
+    return request.param("Simulated model communication error.")
+
+
+@pytest.fixture
+def unavailable_ollama_url() -> Iterator[str]:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server_socket:
+        server_socket.bind(("127.0.0.1", 0))
+
+        port = server_socket.getsockname()[1]
+
+        yield f"http://127.0.0.1:{port}"
