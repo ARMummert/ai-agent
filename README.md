@@ -1,6 +1,6 @@
-# AI Agent - Axiom
+### AI Agent - Axiom
 
-## *A local-first AI Agent*
+### *A local-first AI Agent*
 
 A local-first AI Agent built using Python, LangGraph, LangChain, and Ollama. This project is an indenpendent 
 engineering project to learn and experiment with LangGraph and LangChain. This agent will be the base agent for 
