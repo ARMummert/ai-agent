@@ -4,10 +4,12 @@ from unittest.mock import Mock
 
 import httpx
 import pytest
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from langchain_ollama import ChatOllama
+from langgraph.graph import END, START, StateGraph
 
 from model import create_model
+from state import AgentState
 
 CUSTOM_MODELS = [
     "llama3.2",
@@ -45,6 +47,15 @@ MODEL_COMMUNICATION_ERRORS = [
     httpx.ReadTimeout,
     httpx.ReadError,
     httpx.RemoteProtocolError,
+]
+
+INVALID_AGENT_MESSAGES = [
+    123,
+    None,
+    "invalid message list",
+    [123],
+    [None],
+    [{"invalid_key": "invalid_value"}],
 ]
 
 
@@ -124,3 +135,46 @@ def unavailable_ollama_url() -> Iterator[str]:
         port = server_socket.getsockname()[1]
 
         yield f"http://127.0.0.1:{port}"
+
+
+@pytest.fixture
+def initial_agent_state() -> AgentState:
+    return AgentState(
+        messages=[
+            HumanMessage(
+                content="Explain what a water hammer is in regards to industrial control systems.",
+                id="human-0",
+            ),
+        ]
+    )
+
+
+@pytest.fixture
+def agent_response() -> AIMessage:
+    return AIMessage(
+        content="A water hammer is a pressure surge that occurs when a fluid in motion is forced to"
+        "stop or change direction suddenly.",
+        id="ai-0",
+    )
+
+
+@pytest.fixture(params=INVALID_AGENT_MESSAGES)
+def invalid_agent_messages(request: pytest.FixtureRequest) -> list:
+    return request.param
+
+
+@pytest.fixture
+def state_test_graph(agent_response: AIMessage):
+    def update_messages(state: AgentState) -> dict:
+        assert isinstance(state, AgentState)
+
+        return {"messages": [agent_response]}
+
+    builder = StateGraph(AgentState)
+
+    builder.add_node("update_messages", update_messages)
+
+    builder.add_edge(START, "update_messages")
+    builder.add_edge("update_messages", END)
+
+    return builder.compile()
