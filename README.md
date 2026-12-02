@@ -1,12 +1,12 @@
-## AI Agent - Axiom
+## AI Agent
 
 #### *A local-first AI Agent*
 
-A local-first AI Agent built using Python, LangGraph, LangChain, and Ollama. This project is an indenpendent 
+A local-first AI Agent built using Python, LangGraph, LangChain, and Ollama. This project is an independent 
 engineering project to learn and experiment with LangGraph and LangChain. This agent will be the base agent for 
 another project called Oversight ICS – A cognitive reliability and predictive failover agent. 
 
-Axiom is designed around stateful reasoning, validated data contracts, graph-based orchestration, tool integration, 
+The Agent is designed around stateful reasoning, validated data contracts, graph-based orchestration, tool integration, 
 and local LLM inference. 
 
 Test Driven Development (TDD) was used to build this project. 
