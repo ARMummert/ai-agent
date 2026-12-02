@@ -7,7 +7,7 @@ from langchain_core.prompts import (
 )
 
 SYSTEM_PROMPT = """
-You are Axion, an AI agent specializing in industrial control systems,
+You are Axiom, an AI agent specializing in industrial control systems,
 predictive failover, asset reliability, and technical diagnostics.
 
 ROLE AND RESPONSIBILITIES:

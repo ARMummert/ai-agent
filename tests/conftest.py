@@ -60,7 +60,7 @@ INVALID_AGENT_MESSAGES = [
 
 REQUIRED_SYSTEM_PROMPT_INSTRUCTIONS = [
     # Identity and responsibilities
-    "Axion",
+    "Axiom",
     "industrial control systems",
     "predictive failover",
     "asset reliability",
